@@ -183,3 +183,66 @@ section{margin:34px 0}
 /* band + footer */
 .band{border-radius:20px;overflow:hidden;margin:8px 0 30px;box-shadow:var(--shadow);position:relative}
 .band img{width:100%;height:220px;object-fit:cover;animation:kb 30s ease-in-out infinite alternate}
+.band p{position:absolute;left:24px;bottom:18px;color:#fff;font-family:Fraunces,serif;font-size:clamp(20px,4vw,30px);font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.5);max-width:640px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink2);font-size:13px}
+.foot-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+dialog{border:none;border-radius:18px;padding:0;max-width:520px;width:calc(100% - 40px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(43,29,18,.5)}
+.dlg-body{padding:24px}
+.dlg-body h3{font-size:22px;margin-bottom:10px}
+.dlg-body label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+.dlg-body input,.dlg-body select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:150;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .room-grid,.mover-grid,.guide-grid{grid-template-columns:1fr}
+  .budget-row,.split{grid-template-columns:1fr}
+  .hero img{height:260px}
+  .move-card{margin:-24px 0 0}
+  .top-date{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="MoveKit intro">
+  <svg class="boxart" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <rect x="22" y="46" width="76" height="52" rx="4" fill="#e8a33d" stroke="#faf3e7" stroke-width="3"/>
+    <path d="M22 46 L60 30 L98 46" fill="#c98a2e" stroke="#faf3e7" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 30 V98" stroke="#faf3e7" stroke-width="3"/>
+    <rect x="42" y="62" width="36" height="16" rx="2" fill="#faf3e7"/>
+    <path d="M30 22 h14 M76 18 h14" stroke="#f0d9a8" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <h1>MoveKit</h1>
+  <p class="tag">Moving house, without the chaos.</p>
+  <div class="bar"><i></i></div>
+  <button id="introSkip" type="button">Skip intro</button>
+</div>
+
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <div class="coach-card">
+    <h3 id="coachTitle">Welcome to MoveKit</h3>
+    <p id="coachText">Set your moving date once. Everything — the countdown, the packing list, the budget — counts down from it.</p>
+    <div class="coach-dots"><i class="on"></i><i></i><i></i></div>
+    <div class="coach-actions">
+      <button class="btn ghost" id="coachSkip" type="button">Skip tour</button>
+      <button class="btn" id="coachNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 120 120" fill="none" aria-hidden="true"><rect x="22" y="46" width="76" height="52" rx="4" fill="#e8a33d"/><path d="M22 46 L60 30 L98 46" fill="#c98a2e"/><path d="M60 30 V98" stroke="#faf3e7" stroke-width="3"/></svg>
+      MoveKit
+    </div>
+    <div class="spacer"></div>
+    <span class="top-date" id="topDate"></span>
+    <button class="icon-btn" id="copyBtn" type="button">Copy my move plan</button>
+  </div>
+</header>
