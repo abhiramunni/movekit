@@ -246,3 +246,63 @@ dialog::backdrop{background:rgba(43,29,18,.5)}
     <button class="icon-btn" id="copyBtn" type="button">Copy my move plan</button>
   </div>
 </header>
+<main class="wrap">
+  <section class="hero">
+    <img src="movekit-hero.webp" alt="Labelled moving boxes stacked in a sunlit room, with a plant on top and a rolled rug by the window" onerror="this.style.display='none'">
+    <div class="hero-shade"></div>
+    <div class="hero-text">
+      <h1>Every box has a place.<br>Every day has a job.</h1>
+      <p>A house move is a hundred small jobs. MoveKit lines them up by week, so nothing is left for the last night.</p>
+    </div>
+  </section>
+
+  <div class="move-card" id="moveCard"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <section id="timelineSec">
+    <div class="sec-head"><h2>The move, week by week</h2><p>Tick a job off and the ring moves. Nothing here is a guess — it is your list.</p></div>
+    <div class="helper">Start at the top. The jobs in each week are in the order that saves you the most last-minute panic.</div>
+    <div class="weeks" id="weekTabs"></div>
+    <div class="task-list" id="taskList"></div>
+    <div class="week-progress"><div class="bar-track"><i id="taskBar" style="width:0%"></i></div><b id="taskPct" class="small">0% done</b></div>
+  </section>
+
+  <section id="boxesSec">
+    <div class="sec-head"><h2>Boxes, by room</h2><p>Label as you pack. The label is the whole system — on moving day you will know exactly where each box goes.</p></div>
+    <div class="helper">Tap <b>Packed</b> when a box is taped shut and labelled. Aim to pack the rooms you use least, first.</div>
+    <div class="room-grid" id="roomGrid"></div>
+    <div class="add-box">
+      <select id="newBoxRoom" aria-label="Room"></select>
+      <input id="newBoxLabel" type="text" placeholder="Box label — e.g. Winter clothes" maxlength="60" aria-label="Box label">
+      <label style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600"><input type="checkbox" id="newBoxFragile" style="width:18px;height:18px;accent-color:var(--terra)"> Fragile</label>
+      <button class="btn gold" id="addBoxBtn" type="button">Add box</button>
+    </div>
+    <div class="label-print" id="labelPrint"></div>
+  </section>
+
+  <section id="moversSec">
+    <div class="sec-head"><h2>Movers, compared honestly</h2><p>Indicative Bengaluru 1BHK quotes for December 2026. Always get a fresh written quote before you book.</p></div>
+    <div class="helper">Cheapest is not the same as best. If you own anything fragile or expensive, the quote with insurance is the one to beat.</div>
+    <div class="mover-grid" id="moverGrid"></div>
+  </section>
+
+  <section id="budgetSec">
+    <div class="sec-head"><h2>What the move costs</h2><p>Planned vs spent, by category. A move that costs more than planned is normal — a move with no plan is how it doubles.</p></div>
+    <div class="budget-row">
+      <div class="budget-card" id="budgetCard"></div>
+      <div class="budget-card">
+        <h3 class="serif" style="font-size:20px">Log a spend</h3>
+        <p class="muted small">Every rupee you log updates the bars on the left.</p>
+        <div class="spend-form">
+          <select id="spendCat" aria-label="Category"></select>
+          <input id="spendAmt" type="number" min="1" placeholder="Amount ₹" aria-label="Amount in rupees">
+          <input id="spendNote" type="text" placeholder="What for? (optional)" maxlength="60" aria-label="Note">
+          <button class="btn" id="spendBtn" type="button">Add spend</button>
+        </div>
+        <div class="spend-log" id="spendLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
