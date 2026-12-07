@@ -490,3 +490,79 @@ function seedState(){
       {id:"n4",text:"Change of clothes",packed:true,sample:true},
       {id:"n5",text:"Kettle + tea / coffee",packed:true,sample:true},
       {id:"n6",text:"Toilet paper",packed:false,sample:true},
+      {id:"n7",text:"Medicines",packed:false,sample:true},
+      {id:"n8",text:"Snacks + water",packed:false,sample:true}
+    ]
+  };
+}
+/* ================= state ================= */
+var state;
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.move && s.boxes) return s; }
+  }catch(e){}
+  return seedState();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+state = load();
+save();
+var activeWeek = "w3";
+var toastTimer = null;
+function $(s){ return document.querySelector(s); }
+function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+  });
+}
+function inr(n){ return "₹" + Number(n).toLocaleString("en-IN"); }
+function pct(a,b){ return b ? Math.round(a/b*100) : 0; }
+function daysTo(dateStr){
+  var now = new Date(); var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var parts = dateStr.split("-");
+  var d1 = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  return Math.round((d1 - d0) / 86400000);
+}
+function fmtDate(dateStr){
+  var parts = dateStr.split("-");
+  var d = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  return d.toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
+}
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ================= render ================= */
+function renderMove(){
+  var days = daysTo(state.move.date);
+  var done = state.tasks.filter(function(t){ return t.done; }).length;
+  var total = state.tasks.length;
+  var p = pct(done, total);
+  var dayTxt = days > 0 ? days + " days to go" : days === 0 ? "Moving day is today" : "Moved " + Math.abs(days) + " days ago";
+  var circ = 2 * Math.PI * 36;
+  $("#moveCard").innerHTML =
+    '<div class="move-route">' +
+      '<div class="fromto">' + esc(state.move.from) + ' <span>&rarr;</span> ' + esc(state.move.to) + '</div>' +
+      '<div class="move-meta">' + esc(state.move.flat) + ' &middot; Moving ' + esc(fmtDate(state.move.date)) + ' &middot; ' + esc(dayTxt) + '</div>' +
+    '</div>' +
+    '<div class="cd" aria-label="Countdown">' +
+      '<div><b>' + Math.max(days,0) + '</b><span>days</span></div>' +
+      '<div><b>' + total + '</b><span>jobs</span></div>' +
+      '<div><b>' + done + '</b><span>done</span></div>' +
+    '</div>' +
+    '<div class="ring-wrap">' +
+      '<svg class="ring" viewBox="0 0 86 86" aria-hidden="true"><circle class="bg" cx="43" cy="43" r="36" fill="none" stroke-width="8"/><circle class="fg" cx="43" cy="43" r="36" fill="none" stroke-width="8" stroke-dasharray="' + circ + '" stroke-dashoffset="' + (circ * (1 - p/100)) + '"/></svg>' +
+      '<div><div class="ring-txt">' + p + '%</div><div class="small muted">of the move<br>done</div></div>' +
+    '</div>' +
+    '<button class="btn ghost small" id="editMoveBtn" type="button">Edit move</button>';
+  $("#editMoveBtn").addEventListener("click", openEditMove);
+}
+function renderStats(){
+  var boxesDone = state.boxes.filter(function(b){ return b.packed; }).length;
+  var spent = state.budget.reduce(function(a,c){ return a + c.spent; }, 0);
+  var planned = state.budget.reduce(function(a,c){ return a + c.planned; }, 0);
