@@ -306,3 +306,79 @@ dialog::backdrop{background:rgba(43,29,18,.5)}
   </section>
 
   <section>
+    <div class="split">
+      <div class="panel">
+        <h3>Who needs your new address?</h3>
+        <p class="muted small">Ten places. Do the bank and Aadhaar first — everything else follows them.</p>
+        <div id="addressList"></div>
+      </div>
+      <div class="panel">
+        <h3>Utilities, moved over</h3>
+        <p class="muted small">Book the internet shift a week early. Everything else can wait for moving day.</p>
+        <div id="utilList"></div>
+        <h3 style="margin-top:18px">The first-night box</h3>
+        <p class="muted small">Pack this box last, open it first. It is the difference between a first night and a first-night hunt.</p>
+        <div id="nightList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="guidesSec">
+    <div class="sec-head"><h2>Plain-words guides</h2><p>Tap a card to read it. No jargon, no fine print.</p></div>
+    <div class="guide-grid" id="guideGrid"></div>
+  </section>
+
+  <div class="band">
+    <img src="movekit-flatlay.webp" alt="Moving-day essentials laid out on kraft paper: tape, marker, labels, rope, a key, a measuring tape and coffee" onerror="this.style.display='none'">
+    <p>Pack the first-night box last. Open it first.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b class="serif" style="font-size:18px">MoveKit</b>
+    <p style="margin-top:6px">Everything you enter stays on this device, in your browser. No account, no uploads. Mover prices are indicative Bengaluru 1BHK quotes for December 2026 — get a fresh written quote before booking. Deposit and notice rules vary by agreement; your rent agreement is the final word.</p>
+    <div class="foot-actions">
+      <button class="btn ghost small" id="samplesBtn" type="button">Remove sample move</button>
+      <button class="btn ghost small" id="eraseBtn" type="button">Erase everything</button>
+      <button class="btn ghost small" id="tourBtn" type="button">Replay the tour</button>
+    </div>
+    <p class="small">MoveKit · A single-file app. Made for moving day.</p>
+  </div>
+</footer>
+
+<dialog id="editMoveDlg">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h3>Edit your move</h3>
+      <label for="fFrom">Moving from</label>
+      <input id="fFrom" type="text" maxlength="80">
+      <label for="fTo">Moving to</label>
+      <input id="fTo" type="text" maxlength="80">
+      <label for="fDate">Moving day</label>
+      <input id="fDate" type="date">
+      <label for="fFlat">New flat</label>
+      <input id="fFlat" type="text" maxlength="60" placeholder="e.g. 1BHK, 2nd floor">
+      <div class="dlg-actions">
+        <button class="btn ghost" value="cancel" type="submit">Cancel</button>
+        <button class="btn" id="saveMoveBtn" value="save" type="submit">Save move</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<noscript><p style="padding:20px;text-align:center">MoveKit needs JavaScript to track your move. Please enable it.</p></noscript>
+<script>
+"use strict";
+/* ================= data ================= */
+var KEY = "movekit-v1";
+var ROOMS = ["Kitchen","Bedroom","Living room","Study","Bathroom","Misc"];
+var WEEKS = [
+  {id:"w3", name:"3 weeks to go", note:"Book, tell, measure"},
+  {id:"w2", name:"2 weeks to go", note:"Pack the non-essentials"},
+  {id:"w1", name:"Final week", note:"Close out the old flat"},
+  {id:"d0", name:"Moving day", note:"Sat 26 Dec 2026"},
+  {id:"a1", name:"First week after", note:"Settle in, don't rush"}
+];
+var MOVERS = [
