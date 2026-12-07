@@ -382,3 +382,31 @@ var WEEKS = [
   {id:"a1", name:"First week after", note:"Settle in, don't rush"}
 ];
 var MOVERS = [
+  {id:"m1", name:"SwiftShift Packers & Movers", price:11500, stars:"4.6", reviews:128, best:true,
+   inc:["Full packing + labelling","Loading, transport, unloading","Transit insurance included","Wardrobe cartons for clothes"],
+   not:[]},
+  {id:"m2", name:"CityMove Logistics", price:9800, stars:"4.2", reviews:86, best:false,
+   inc:["Transport + loading & unloading","2 helpers, 3 hours","Furniture dismantling"],
+   not:["Packing costs ₹2,000 extra","Insurance costs extra"]},
+  {id:"m3", name:"Local tempo + 2 helpers", price:6500, stars:"3.9", reviews:41, best:false,
+   inc:["Tempo + driver, 4 hours","2 helpers for loading","You pack, they carry"],
+   not:["No packing, no insurance","No dismantling help"]}
+];
+var GUIDES = [
+  {t:"Deposit: get every rupee back", b:"Photograph every wall, switch and tap before you leave — with the date visible. Send the photos to your landlord on the day you hand the keys back, and ask for the deposit in writing. Most deposit fights are not about damage; they are about nobody having proof. Normal wear and tear is not damage."},
+  {t:"Packers vs DIY — the honest maths", b:"A full-service packer for a 1BHK in Bengaluru runs about ₹11,000–12,000. DIY with a tempo and two helpers runs about ₹6,500 — but you buy the boxes (about ₹2,000–2,500), spend a full weekend packing, and carry the risk if something breaks. If your weekend is worth more than ₹3,000, the packer usually wins."},
+  {t:"Pack fragile like a pro", b:"One layer of bubble wrap is a hope, not a plan. Wrap each piece, stand plates on edge like records, fill every gap with crumpled paper so nothing moves, and write FRAGILE on two sides of the box — the top and one side, so it is visible however the box sits. Never put anything heavy on a fragile box."},
+  {t:"Moving with plants and pets", b:"Plants travel last and unpack first — a closed tempo in December heat can cook them in an hour. Water them the night before, not the morning of. Pets need one familiar room: set up their bed, food and water in the new flat before the boxes arrive, and keep them away from the open front door."},
+  {t:"The first week in your new home", b:"Unpack in this order: bed, bathroom, kitchen. Everything else can wait a week and nobody will notice. Walk the neighbourhood once — find the nearest pharmacy, the nearest grocery shop and the nearest auto stand before you need any of them. Introduce yourself to one neighbour; it pays back for years."},
+  {t:"Your rent agreement, in plain words", b:"Read three lines before you sign: the notice period (usually one month), the lock-in period (leaving early can cost you), and what the deposit covers. Take a photo of every page and keep the original somewhere safe. If the landlord promises something — a repaint, a new tap — get it written into the agreement, not on WhatsApp."}
+];
+function seedState(){
+  return {
+    samples:true,
+    move:{from:"BTM Layout, 1st Stage, Bengaluru", to:"HSR Layout, Sector 2, Bengaluru", date:"2026-12-26", flat:"1BHK, 2nd floor, lift"},
+    pickedMover:"m1",
+    boxes:[
+      {id:"b1",room:"Kitchen",label:"Plates & bowls",fragile:false,packed:true,sample:true},
+      {id:"b2",room:"Kitchen",label:"Pots & pans",fragile:false,packed:true,sample:true},
+      {id:"b3",room:"Kitchen",label:"Spices & dry goods",fragile:false,packed:false,sample:true},
+      {id:"b4",room:"Kitchen",label:"Mixer & small appliances",fragile:true,packed:false,sample:true},
