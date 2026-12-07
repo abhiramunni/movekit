@@ -1,0 +1,5 @@
+MoveKit — Moving House, Sorted
+Assembled index.html: 1154290 bytes (photos embedded as base64)
+Published index-publish.html: 56897 bytes (photos as repo-root movekit-hero.webp / movekit-flatlay.webp)
+QA: 72/72 jsdom assertions, node --check OK on both scripts, zero uncaught JS errors
+Repo: abhiramunni/movekit — https://abhiramunni.github.io/movekit/
