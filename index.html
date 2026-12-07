@@ -668,3 +668,55 @@ function renderBudget(){
   var planned = state.budget.reduce(function(a,c){ return a + c.planned; }, 0);
   var spent = state.budget.reduce(function(a,c){ return a + c.spent; }, 0);
   var left = planned - spent;
+  var html = '<h3 class="serif" style="font-size:20px">' + inr(spent) + ' spent &middot; ' + inr(left) + ' left</h3>' +
+    '<p class="muted small">Planned total ' + inr(planned) + '. The bars turn red when a category goes over plan.</p>';
+  state.budget.forEach(function(c){
+    var p = pct(c.spent, c.planned);
+    var over = c.spent > c.planned;
+    html += '<div class="b-line"><div class="b-top"><span>' + esc(c.cat) + '</span><span>' + inr(c.spent) + ' / ' + inr(c.planned) + (over ? ' — over by ' + inr(c.spent - c.planned) : '') + '</span></div>' +
+      '<div class="bar-track" style="margin-top:6px"><i style="width:' + Math.min(p,100) + '%;' + (over ? 'background:var(--red)' : '') + '"></i></div></div>';
+  });
+  $("#budgetCard").innerHTML = html;
+  var sel = $("#spendCat");
+  if(!sel.options.length) state.budget.forEach(function(c){ var o = document.createElement("option"); o.value = c.cat; o.textContent = c.cat; sel.appendChild(o); });
+  var log = state.spends.slice().sort(function(a,b){ return b.date < a.date ? -1 : 1; });
+  $("#spendLog").innerHTML = log.length ? log.map(function(s){
+    return '<div><span>' + esc(s.note || s.cat) + ' <span class="muted">· ' + esc(s.date) + '</span></span><b>' + inr(s.amt) + '</b></div>';
+  }).join("") : '<p class="muted small">No spends logged yet.</p>';
+}
+function renderAddress(){
+  $("#addressList").innerHTML = state.address.map(function(a){
+    return '<label class="check' + (a.done ? ' done' : '') + '"><input type="checkbox" data-addr="' + a.id + '"' + (a.done ? ' checked' : '') + '><span>' + esc(a.text) + '</span>' + (a.done ? '<span class="c-tag pill green">Done</span>' : '<span class="c-tag pill grey">To do</span>') + '</label>';
+  }).join("");
+  $all("[data-addr]").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      var a = state.address.filter(function(x){ return x.id === cb.getAttribute("data-addr"); })[0];
+      if(a){ a.done = cb.checked; save(); renderAddress(); renderStats(); }
+    });
+  });
+}
+function renderUtils(){
+  $("#utilList").innerHTML = state.utilities.map(function(u){
+    return '<div class="util-row"><span><b>' + esc(u.name) + '</b><br><span class="muted small">' + esc(u.note) + '</span></span>' +
+      '<select data-util="' + u.id + '" aria-label="' + esc(u.name) + ' status">' +
+      '<option value="todo"' + (u.status === "todo" ? ' selected' : '') + '>To do</option>' +
+      '<option value="booked"' + (u.status === "booked" ? ' selected' : '') + '>Booked</option>' +
+      '<option value="done"' + (u.status === "done" ? ' selected' : '') + '>Done</option></select></div>';
+  }).join("");
+  $all("[data-util]").forEach(function(sel){
+    sel.addEventListener("change", function(){
+      var u = state.utilities.filter(function(x){ return x.id === sel.getAttribute("data-util"); })[0];
+      if(u){ u.status = sel.value; save(); toast(u.name + ": " + sel.value); }
+    });
+  });
+  $("#nightList").innerHTML = state.night.map(function(n){
+    return '<label class="check' + (n.packed ? ' done' : '') + '"><input type="checkbox" data-night="' + n.id + '"' + (n.packed ? ' checked' : '') + '><span>' + esc(n.text) + '</span></label>';
+  }).join("");
+  $all("[data-night]").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      var n = state.night.filter(function(x){ return x.id === cb.getAttribute("data-night"); })[0];
+      if(n){ n.packed = cb.checked; save(); renderUtils(); renderStats(); }
+    });
+  });
+}
+function renderGuides(){
