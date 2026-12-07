@@ -566,3 +566,51 @@ function renderStats(){
   var boxesDone = state.boxes.filter(function(b){ return b.packed; }).length;
   var spent = state.budget.reduce(function(a,c){ return a + c.spent; }, 0);
   var planned = state.budget.reduce(function(a,c){ return a + c.planned; }, 0);
+  var addrDone = state.address.filter(function(a){ return a.done; }).length;
+  var nightDone = state.night.filter(function(n){ return n.packed; }).length;
+  $("#stats").innerHTML =
+    '<div class="stat"><b>' + Math.max(daysTo(state.move.date),0) + '</b><span>days to moving day</span><div class="sub">' + esc(fmtDate(state.move.date)) + '</div></div>' +
+    '<div class="stat"><b>' + boxesDone + ' / ' + state.boxes.length + '</b><span>boxes packed</span><div class="sub">' + pct(boxesDone, state.boxes.length) + '% packed &middot; ' + state.boxes.filter(function(b){ return b.fragile; }).length + ' fragile</div></div>' +
+    '<div class="stat"><b>' + inr(spent) + '</b><span>spent of ' + inr(planned) + ' planned</span><div class="sub">' + pct(spent, planned) + '% of budget used</div></div>' +
+    '<div class="stat"><b>' + addrDone + ' / ' + state.address.length + '</b><span>address changes done</span><div class="sub">First-night box ' + nightDone + ' / ' + state.night.length + ' packed</div></div>';
+}
+function renderWeeks(){
+  $("#weekTabs").innerHTML = WEEKS.map(function(w){
+    var n = state.tasks.filter(function(t){ return t.week === w.id; }).length;
+    var d = state.tasks.filter(function(t){ return t.week === w.id && t.done; }).length;
+    return '<button type="button" class="week-tab' + (w.id === activeWeek ? ' on' : '') + '" data-week="' + w.id + '">' + esc(w.name) + ' <span class="n">' + d + '/' + n + '</span></button>';
+  }).join("");
+  $all(".week-tab").forEach(function(b){
+    b.addEventListener("click", function(){ activeWeek = b.getAttribute("data-week"); renderWeeks(); renderTasks(); });
+  });
+}
+function renderTasks(){
+  var w = WEEKS.filter(function(x){ return x.id === activeWeek; })[0];
+  var list = state.tasks.filter(function(t){ return t.week === activeWeek; });
+  $("#taskList").innerHTML = list.map(function(t){
+    return '<label class="task' + (t.done ? ' done' : '') + '">' +
+      '<input type="checkbox" data-task="' + t.id + '"' + (t.done ? ' checked' : '') + '>' +
+      '<span><span class="t-text">' + esc(t.text) + '</span><br><span class="t-note">' + esc(t.note) + '</span></span>' +
+      '<span class="t-when">' + esc(w.name) + '</span></label>';
+  }).join("");
+  $all("#taskList input[data-task]").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      var t = state.tasks.filter(function(x){ return x.id === cb.getAttribute("data-task"); })[0];
+      if(t){ t.done = cb.checked; save(); renderTasks(); renderWeeks(); renderMove(); renderStats(); }
+    });
+  });
+  var done = state.tasks.filter(function(t){ return t.done; }).length;
+  $("#taskBar").style.width = pct(done, state.tasks.length) + "%";
+  $("#taskPct").textContent = done + " of " + state.tasks.length + " jobs done (" + pct(done, state.tasks.length) + "%)";
+}
+function renderBoxes(){
+  var html = "";
+  ROOMS.forEach(function(room){
+    var boxes = state.boxes.filter(function(b){ return b.room === room; });
+    if(!boxes.length) return;
+    var done = boxes.filter(function(b){ return b.packed; }).length;
+    html += '<div class="room"><h3>' + esc(room) + ' <span class="r-count">' + done + '/' + boxes.length + ' packed</span></h3>';
+    boxes.forEach(function(b){
+      html += '<div class="box-row' + (b.packed ? ' packed' : '') + '">' +
+        '<span class="b-name">' + esc(b.label) + '</span>' +
+        (b.fragile ? '<span class="b-frag">FRAGILE</span>' : '') +
