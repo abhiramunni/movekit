@@ -782,3 +782,69 @@ function removeSamples(){
   ["boxes","tasks","spends","address","utilities","night"].forEach(function(k){
     state[k] = state[k].filter(function(x){ return !x.sample; });
   });
+  state.budget.forEach(function(c){ if(c.sample) c.spent = 0; });
+  state.samples = false; save(); renderAll();
+  toast("Sample move removed — your own entries stay");
+  if(before === state.boxes.length + state.tasks.length) toast("No sample entries left to remove");
+}
+var eraseArm = false;
+function eraseAll(){
+  if(!eraseArm){ eraseArm = true; toast("Tap Erase everything again to confirm"); setTimeout(function(){ eraseArm = false; }, 4000); return; }
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state = seedState(); save(); renderAll(); toast("Everything erased — fresh sample move loaded");
+}
+/* ================= intro + coach ================= */
+var COACH = [
+  {t:"Welcome to MoveKit", x:"Set your moving date once. Everything — the countdown, the packing list, the budget — counts down from it."},
+  {t:"Pack by room, label every box", x:"Tap Packed when a box is taped shut. The label is the system: on moving day you will know exactly where each box goes."},
+  {t:"Money, movers, address — one place", x:"Compare three mover quotes, log every spend, and work through the ten places that need your new address."}
+];
+var coachStep = 0;
+function showCoach(step){
+  coachStep = step;
+  $("#coachTitle").textContent = COACH[step].t;
+  $("#coachText").textContent = COACH[step].x;
+  $all(".coach-dots i").forEach(function(d, i){ d.classList.toggle("on", i === step); });
+  $("#coachNext").textContent = step === COACH.length - 1 ? "Start planning" : "Next";
+  $("#coach").classList.add("show");
+}
+function hideCoach(){ $("#coach").classList.remove("show"); try{ localStorage.setItem("movekit-coach", "1"); }catch(e){} }
+function hideIntro(){
+  $("#intro").classList.add("hide");
+  setTimeout(function(){ var i = $("#intro"); if(i && i.parentNode) i.parentNode.removeChild(i); }, 700);
+}
+function initIntro(){
+  var seen = null;
+  try{ seen = localStorage.getItem("movekit-seen"); }catch(e){}
+  if(seen){
+    setTimeout(hideIntro, 900);
+  } else {
+    setTimeout(hideIntro, 3600);
+    try{ localStorage.setItem("movekit-seen", "1"); }catch(e){}
+  }
+  $("#introSkip").addEventListener("click", hideIntro);
+  setTimeout(function(){
+    var done = null;
+    try{ done = localStorage.getItem("movekit-coach"); }catch(e){}
+    if(!done) showCoach(0);
+  }, seen ? 1200 : 3900);
+}
+/* ================= wire up + init ================= */
+function init(){
+  var today = new Date();
+  $("#topDate").textContent = today.toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  renderAll();
+  $("#copyBtn").addEventListener("click", copySummary);
+  $("#samplesBtn").addEventListener("click", removeSamples);
+  $("#eraseBtn").addEventListener("click", eraseAll);
+  $("#tourBtn").addEventListener("click", function(){ showCoach(0); });
+  $("#coachNext").addEventListener("click", function(){
+    if(coachStep < COACH.length - 1) showCoach(coachStep + 1); else hideCoach();
+  });
+  $("#coachSkip").addEventListener("click", hideCoach);
+  $("#coach").addEventListener("click", function(e){ if(e.target === this) hideCoach(); });
+  $("#addBoxBtn").addEventListener("click", function(){
+    var label = $("#newBoxLabel").value.trim();
+    if(!label){ toast("Give the box a label first"); $("#newBoxLabel").focus(); return; }
+    state.boxes.push({id:uid("b"), room:$("#newBoxRoom").value, label:label, fragile:$("#newBoxFragile").checked, packed:false, sample:false});
+    $("#newBoxLabel").value = ""; $("#newBoxFragile").checked = false;
