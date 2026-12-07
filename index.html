@@ -848,3 +848,29 @@ function init(){
     if(!label){ toast("Give the box a label first"); $("#newBoxLabel").focus(); return; }
     state.boxes.push({id:uid("b"), room:$("#newBoxRoom").value, label:label, fragile:$("#newBoxFragile").checked, packed:false, sample:false});
     $("#newBoxLabel").value = ""; $("#newBoxFragile").checked = false;
+    save(); renderBoxes(); renderStats(); toast("Box added: " + label);
+  });
+  $("#newBoxLabel").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("#addBoxBtn").click(); } });
+  $("#spendBtn").addEventListener("click", function(){
+    var amt = parseInt($("#spendAmt").value, 10);
+    if(!amt || amt <= 0){ toast("Enter an amount first"); $("#spendAmt").focus(); return; }
+    var cat = $("#spendCat").value;
+    var todayStr = new Date().toISOString().slice(0,10);
+    state.spends.push({id:uid("s"), cat:cat, amt:amt, note:$("#spendNote").value.trim() || cat, date:todayStr, sample:false});
+    var c = state.budget.filter(function(x){ return x.cat === cat; })[0];
+    if(c) c.spent += amt;
+    $("#spendAmt").value = ""; $("#spendNote").value = "";
+    save(); renderBudget(); renderStats(); toast("Logged " + inr(amt) + " for " + cat);
+  });
+  $("#saveMoveBtn").addEventListener("click", function(){
+    var from = $("#fFrom").value.trim(), to = $("#fTo").value.trim(), date = $("#fDate").value;
+    if(!from || !to || !date){ toast("Fill in from, to and the moving date"); return; }
+    state.move = {from:from, to:to, date:date, flat:$("#fFlat").value.trim() || state.move.flat};
+    save(); renderMove(); renderStats(); toast("Move updated");
+  });
+  initIntro();
+}
+init();
+</script>
+</body>
+</html>
