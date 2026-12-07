@@ -614,3 +614,57 @@ function renderBoxes(){
       html += '<div class="box-row' + (b.packed ? ' packed' : '') + '">' +
         '<span class="b-name">' + esc(b.label) + '</span>' +
         (b.fragile ? '<span class="b-frag">FRAGILE</span>' : '') +
+        '<span class="b-done"><button type="button" data-box="' + b.id + '">' + (b.packed ? 'Packed' : 'Mark packed') + '</button></span>' +
+        '<button type="button" class="b-del" data-delbox="' + b.id + '" aria-label="Remove box">&times;</button></div>';
+    });
+    html += '</div>';
+  });
+  $("#roomGrid").innerHTML = html;
+  $all("[data-box]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var b = state.boxes.filter(function(x){ return x.id === btn.getAttribute("data-box"); })[0];
+      if(b){ b.packed = !b.packed; save(); renderBoxes(); renderStats(); renderLabelPrint(); toast(b.packed ? "Box packed: " + b.label : "Box reopened: " + b.label); }
+    });
+  });
+  $all("[data-delbox]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-delbox");
+      state.boxes = state.boxes.filter(function(x){ return x.id !== id; });
+      save(); renderBoxes(); renderStats(); renderLabelPrint();
+    });
+  });
+  var sel = $("#newBoxRoom");
+  if(!sel.options.length) ROOMS.forEach(function(r){ var o = document.createElement("option"); o.value = r; o.textContent = r; sel.appendChild(o); });
+  renderLabelPrint();
+}
+function renderLabelPrint(){
+  var next = state.boxes.filter(function(b){ return !b.packed; })[0];
+  var total = state.boxes.length, done = state.boxes.filter(function(b){ return b.packed; }).length;
+  $("#labelPrint").innerHTML = next
+    ? '<b>Next box to pack: ' + esc(next.label) + ' (' + esc(next.room) + ')' + (next.fragile ? ' — FRAGILE' : '') + '</b><br>' +
+      '<span class="muted">Write the room and contents on the box in big letters. ' + done + ' of ' + total + ' boxes are taped shut. The first-night box travels with you, not in the tempo.</span>'
+    : '<b>All ' + total + ' boxes are packed.</b><br><span class="muted">Nice work. Now pack the first-night box last, and keep it with you.</span>';
+}
+function renderMovers(){
+  $("#moverGrid").innerHTML = MOVERS.map(function(m){
+    var inc = m.inc.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("");
+    var not = m.not.map(function(x){ return '<li class="no">' + esc(x) + '</li>'; }).join("");
+    return '<div class="mover' + (m.best ? ' best' : '') + (state.pickedMover === m.id ? ' picked' : '') + '">' +
+      (m.best ? '<span class="pill terra">Best for a stress-free move</span>' : '') +
+      '<h3 class="serif" style="font-size:20px;margin-top:8px">' + esc(m.name) + '</h3>' +
+      '<div class="m-price">' + inr(m.price) + ' <span>for a 1BHK</span></div>' +
+      '<div class="m-stars">' + esc(m.stars) + ' / 5 &middot; ' + m.reviews + ' reviews</div>' +
+      '<ul>' + inc + not + '</ul>' +
+      '<button type="button" class="btn pick-btn ' + (state.pickedMover === m.id ? 'gold' : 'ghost') + '" data-mover="' + m.id + '">' + (state.pickedMover === m.id ? 'Your pick' : 'Pick this mover') + '</button></div>';
+  }).join("");
+  $all("[data-mover]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.pickedMover = btn.getAttribute("data-mover"); save(); renderMovers();
+      toast("Picked: " + MOVERS.filter(function(m){ return m.id === state.pickedMover; })[0].name);
+    });
+  });
+}
+function renderBudget(){
+  var planned = state.budget.reduce(function(a,c){ return a + c.planned; }, 0);
+  var spent = state.budget.reduce(function(a,c){ return a + c.spent; }, 0);
+  var left = planned - spent;
