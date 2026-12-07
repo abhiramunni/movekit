@@ -720,3 +720,65 @@ function renderUtils(){
   });
 }
 function renderGuides(){
+  $("#guideGrid").innerHTML = GUIDES.map(function(g, i){
+    return '<article class="guide" data-guide="' + i + '" tabindex="0" role="button" aria-expanded="false">' +
+      '<span class="pill gold">Guide ' + (i+1) + ' of 6</span><h3>' + esc(g.t) + '</h3><p>' + esc(g.b.split(".")[0]) + '.</p>' +
+      '<div class="g-body"><p>' + esc(g.b) + '</p></div><span class="g-more">Tap to read &darr;</span></article>';
+  }).join("");
+  $all("[data-guide]").forEach(function(card){
+    function toggle(){
+      var open = card.classList.toggle("open");
+      card.setAttribute("aria-expanded", open ? "true" : "false");
+      card.querySelector(".g-more").textContent = open ? "Tap to close" : "Tap to read ↓";
+    }
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
+  });
+}
+function renderAll(){
+  renderMove(); renderStats(); renderWeeks(); renderTasks(); renderBoxes(); renderMovers(); renderBudget(); renderAddress(); renderUtils(); renderGuides();
+}
+
+/* ================= actions ================= */
+function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*1000); }
+function openEditMove(){
+  var d = $("#editMoveDlg");
+  $("#fFrom").value = state.move.from; $("#fTo").value = state.move.to;
+  $("#fDate").value = state.move.date; $("#fFlat").value = state.move.flat;
+  try{ if(typeof d.showModal === "function") d.showModal(); }catch(e){}
+}
+function copySummary(){
+  var days = daysTo(state.move.date);
+  var boxesDone = state.boxes.filter(function(b){ return b.packed; }).length;
+  var tasksDone = state.tasks.filter(function(t){ return t.done; }).length;
+  var spent = state.budget.reduce(function(a,c){ return a + c.spent; }, 0);
+  var planned = state.budget.reduce(function(a,c){ return a + c.planned; }, 0);
+  var mover = MOVERS.filter(function(m){ return m.id === state.pickedMover; })[0];
+  var lines = [
+    "MY MOVE — MoveKit",
+    state.move.from + " → " + state.move.to,
+    "Moving day: " + fmtDate(state.move.date) + " (" + (days >= 0 ? days + " days to go" : "moved") + ") · " + state.move.flat,
+    "Progress: " + tasksDone + "/" + state.tasks.length + " jobs done, " + boxesDone + "/" + state.boxes.length + " boxes packed",
+    "Budget: " + inr(spent) + " spent of " + inr(planned) + " planned",
+    "Mover: " + (mover ? mover.name + " (" + inr(mover.price) + ")" : "not picked yet"),
+    "First-night box: " + state.night.filter(function(n){ return n.packed; }).length + "/" + state.night.length + " packed",
+    "Next jobs: " + state.tasks.filter(function(t){ return !t.done; }).slice(0,3).map(function(t){ return t.text; }).join(" · ")
+  ];
+  var text = lines.join("\n");
+  function done(){ toast("Move plan copied"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea"); ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+function removeSamples(){
+  var before = state.boxes.length + state.tasks.length;
+  ["boxes","tasks","spends","address","utilities","night"].forEach(function(k){
+    state[k] = state[k].filter(function(x){ return !x.sample; });
+  });
